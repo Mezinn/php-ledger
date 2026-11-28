@@ -10,3 +10,7 @@ services:
         exclude:
             - '../src/Kernel.php'
             - '../src/*/Domain/'
+
+    # Domain ports and their adapters. Domain/ is excluded from discovery above, so these are explicit.
+    App\Ledger\Domain\AccountRepository: '@App\Ledger\Infrastructure\Persistence\DbalAccountRepository'
+    App\Ledger\Domain\Journal: '@App\Ledger\Infrastructure\Persistence\DbalJournal'
