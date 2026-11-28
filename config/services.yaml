@@ -24,6 +24,7 @@ services:
     App\Ledger\Domain\Journal: '@App\Ledger\Infrastructure\Persistence\DbalJournal'
     App\Escrow\Domain\HoldRepository: '@App\Escrow\Infrastructure\Persistence\DbalHoldRepository'
     App\Rates\Domain\QuoteBook: '@App\Rates\Infrastructure\Persistence\DbalQuoteBook'
+    App\Portfolio\Domain\TradeRepository: '@App\Portfolio\Infrastructure\Persistence\DbalTradeRepository'
 
     Predis\ClientInterface:
         class: Predis\Client
