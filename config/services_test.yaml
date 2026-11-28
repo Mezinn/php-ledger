@@ -1,0 +1,12 @@
+# The tests take use cases and a few services from the container directly. The compiler
+# removes private services that nothing injects, so here they're public.
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: true
+
+    App\:
+        resource: '../src/*/Application/**/*Handler.php'
+
+    App\Shared\Application\TransactionRunner: '@App\Shared\Infrastructure\Persistence\DbalTransactionRunner'
