@@ -1,0 +1,9 @@
+.git
+.github
+.idea
+.env.local
+vendor
+var
+docs
+.phpunit.cache
+.deptrac.cache
