@@ -1,0 +1,119 @@
+# Layer and context rules.
+#
+#   Domain          depends on the shared kernel and the vocabulary libraries, nothing else
+#   Application     depends on its own domain and the shared application ports
+#   Infrastructure  adapters: may use everything below it, the framework, Doctrine and Redis
+#
+# Contexts talk to each other through application layers only:
+#   Escrow -> Ledger      escrow moves money by asking the ledger to post a transaction
+#   Portfolio -> Rates    positions are valued at the current cross rates
+# Neither ever reads the other's tables or domain model.
+
+deptrac:
+  cache_file: ./var/cache/deptrac.cache
+  paths:
+    - ./src
+  exclude_files:
+    - '#.*/Kernel\.php$#'
+  layers:
+    - name: SharedDomain
+      collectors:
+        - { type: classNameRegex, value: '#^App\\Shared\\Domain\\#' }
+    - name: SharedApplication
+      collectors:
+        - { type: classNameRegex, value: '#^App\\Shared\\Application\\#' }
+    - name: SharedInfrastructure
+      collectors:
+        - { type: classNameRegex, value: '#^App\\Shared\\Infrastructure\\#' }
+
+    - name: LedgerDomain
+      collectors:
+        - { type: classNameRegex, value: '#^App\\Ledger\\Domain\\#' }
+    - name: LedgerApplication
+      collectors:
+        - { type: classNameRegex, value: '#^App\\Ledger\\Application\\#' }
+    - name: LedgerInfrastructure
+      collectors:
+        - { type: classNameRegex, value: '#^App\\Ledger\\Infrastructure\\#' }
+
+    - name: EscrowDomain
+      collectors:
+        - { type: classNameRegex, value: '#^App\\Escrow\\Domain\\#' }
+    - name: EscrowApplication
+      collectors:
+        - { type: classNameRegex, value: '#^App\\Escrow\\Application\\#' }
+    - name: EscrowInfrastructure
+      collectors:
+        - { type: classNameRegex, value: '#^App\\Escrow\\Infrastructure\\#' }
+
+    - name: RatesDomain
+      collectors:
+        - { type: classNameRegex, value: '#^App\\Rates\\Domain\\#' }
+    - name: RatesApplication
+      collectors:
+        - { type: classNameRegex, value: '#^App\\Rates\\Application\\#' }
+    - name: RatesInfrastructure
+      collectors:
+        - { type: classNameRegex, value: '#^App\\Rates\\Infrastructure\\#' }
+
+    - name: PortfolioDomain
+      collectors:
+        - { type: classNameRegex, value: '#^App\\Portfolio\\Domain\\#' }
+    - name: PortfolioApplication
+      collectors:
+        - { type: classNameRegex, value: '#^App\\Portfolio\\Application\\#' }
+    - name: PortfolioInfrastructure
+      collectors:
+        - { type: classNameRegex, value: '#^App\\Portfolio\\Infrastructure\\#' }
+
+    # Measures the whole application, so it may use every application layer.
+    - name: Benchmark
+      collectors:
+        - { type: classNameRegex, value: '#^App\\Benchmark\\#' }
+
+    # Libraries that are part of the language of the model: arbitrary-precision numbers, UUIDs, a clock.
+    - name: Vocabulary
+      collectors:
+        - { type: classNameRegex, value: '#^Brick\\Math\\#' }
+        - { type: classNameRegex, value: '#^Symfony\\Component\\Uid\\#' }
+        - { type: classNameRegex, value: '#^Psr\\Clock\\#' }
+    - name: Framework
+      collectors:
+        - type: bool
+          must:
+            - { type: classNameRegex, value: '#^(Symfony|Psr)\\#' }
+          must_not:
+            - { type: classNameRegex, value: '#^Symfony\\Component\\Uid\\#' }
+            - { type: classNameRegex, value: '#^Psr\\Clock\\#' }
+    - name: PhpRandom
+      collectors:
+        - { type: classNameRegex, value: '#^Random\\#' }
+    - name: Doctrine
+      collectors:
+        - { type: classNameRegex, value: '#^Doctrine\\#' }
+    - name: Redis
+      collectors:
+        - { type: classNameRegex, value: '#^Predis\\#' }
+
+  ruleset:
+    SharedDomain: [Vocabulary]
+    SharedApplication: [SharedDomain, Vocabulary]
+    SharedInfrastructure: [SharedDomain, SharedApplication, Vocabulary, Framework, Doctrine, Redis]
+
+    LedgerDomain: [SharedDomain, Vocabulary]
+    LedgerApplication: [SharedDomain, SharedApplication, LedgerDomain, Vocabulary]
+    LedgerInfrastructure: [SharedDomain, SharedApplication, SharedInfrastructure, LedgerDomain, LedgerApplication, Vocabulary, Framework, Doctrine]
+
+    EscrowDomain: [SharedDomain, Vocabulary]
+    EscrowApplication: [SharedDomain, SharedApplication, EscrowDomain, Vocabulary]
+    EscrowInfrastructure: [SharedDomain, SharedApplication, SharedInfrastructure, EscrowDomain, EscrowApplication, LedgerApplication, Vocabulary, Framework, Doctrine]
+
+    RatesDomain: [SharedDomain, Vocabulary]
+    RatesApplication: [SharedDomain, SharedApplication, RatesDomain, Vocabulary]
+    RatesInfrastructure: [SharedDomain, SharedApplication, SharedInfrastructure, RatesDomain, RatesApplication, Vocabulary, Framework, Doctrine, Redis]
+
+    PortfolioDomain: [SharedDomain, Vocabulary]
+    PortfolioApplication: [SharedDomain, SharedApplication, PortfolioDomain, Vocabulary]
+    PortfolioInfrastructure: [SharedDomain, SharedApplication, SharedInfrastructure, PortfolioDomain, PortfolioApplication, RatesApplication, Vocabulary, Framework, Doctrine]
+
+    Benchmark: [SharedDomain, SharedApplication, SharedInfrastructure, LedgerApplication, EscrowDomain, EscrowApplication, Vocabulary, Framework, Doctrine, PhpRandom]
