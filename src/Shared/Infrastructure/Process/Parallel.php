@@ -13,8 +13,7 @@ use Throwable;
 
 /**
  * Runs a closure in several forked processes at once, each with its own database connection,
- * and collects what each returned. Used by the concurrency tests and the benchmark: real
- * parallel writers against one Postgres, not interleaved calls in one process.
+ * and collects what each returned. Used by the concurrency tests and the benchmark.
  */
 final readonly class Parallel
 {

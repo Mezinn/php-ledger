@@ -18,9 +18,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * Cross rates in Redis, under a generation number.
  *
- * Invalidation is one INCR of the generation: every key of the old generation becomes unreachable
- * at once and expires by its TTL. There's no SCAN-and-DELETE, which wouldn't be atomic and gets
- * slow with many keys. The TTL also bounds how long a rate can be served if an invalidation is lost.
+ * Invalidation is one INCR of the generation. Keys of the old generation are no longer read and
+ * expire by their TTL, so there is no SCAN and DEL. The TTL also limits how long a rate is served
+ * if an invalidation is lost.
  */
 final readonly class RedisRateCache implements RateCache
 {
@@ -73,7 +73,7 @@ final readonly class RedisRateCache implements RateCache
     }
 
     /**
-     * A value that doesn't decode is treated as a miss, not an error: the cache is never the source of truth.
+     * A value that doesn't decode is treated as a miss.
      */
     private static function decode(string $value, Currency $base, Currency $quote): ?CrossRate
     {

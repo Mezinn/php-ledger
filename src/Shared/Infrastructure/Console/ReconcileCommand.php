@@ -12,8 +12,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 /**
  * Recomputes the books from postings and holds and compares them with the stored balances.
  *
- * It reports and exits non-zero; it never "fixes" anything. A mismatch in a ledger is an incident
- * to investigate, and silently overwriting the stored balance would destroy the evidence.
+ * Only reports, exits non-zero on a mismatch. It doesn't modify data: a mismatch has to be
+ * investigated, and overwriting the stored balance would hide it.
  */
 #[AsCommand(name: 'ledger:reconcile', description: 'Recompute balances from postings and check every invariant of the books')]
 final readonly class ReconcileCommand
