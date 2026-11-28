@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Coding standard, static analysis, layers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gmp, intl, pdo_pgsql, pcntl, posix
+          coverage: none
+
+      - uses: ramsey/composer-install@v3
+
+      - run: composer lint
+      - run: composer analyse
+      - run: composer deptrac
+
+  tests:
+    name: Tests on PHP ${{ matrix.php }}, PostgreSQL 16 and Redis 7
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4']
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: ledger
+          POSTGRES_USER: ledger
+          POSTGRES_PASSWORD: ledger
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ledger -d ledger"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://ledger:ledger@localhost:5432/ledger?serverVersion=16&charset=utf8
+      REDIS_URL: tcp://localhost:6379
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gmp, intl, pdo_pgsql, pcntl, posix
+          coverage: none
+
+      - uses: ramsey/composer-install@v3
+
+      # Creates ledger_test, migrates it and runs every suite, the parallel-writer tests included.
+      - run: composer test
+
+  docker:
+    name: Stack starts with docker compose up
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build --wait
+      - name: Deposit, transfer and reconcile through the running stack
+        run: |
+          set -euo pipefail
+          api() { curl -fsS -H 'Content-Type: application/json' -H "Idempotency-Key: ci-$(uuidgen)" "$@"; }
+          alice=$(api -X POST localhost:8080/accounts -d '{"owner":"alice","currency":"EUR"}' | jq -r .id)
+          bob=$(api -X POST localhost:8080/accounts -d '{"owner":"bob","currency":"EUR"}' | jq -r .id)
+          api -X POST localhost:8080/deposits -d "{\"account\":\"$alice\",\"amount\":\"100.00\"}" > /dev/null
+          api -X POST localhost:8080/transfers -d "{\"from\":\"$alice\",\"to\":\"$bob\",\"amount\":\"40.00\"}" > /dev/null
+          test "$(curl -fsS localhost:8080/accounts/$bob | jq -r .balance.amount)" = "40.00"
+          docker compose exec -T app bin/console ledger:reconcile
+      - if: failure()
+        run: docker compose logs
