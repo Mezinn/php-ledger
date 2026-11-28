@@ -9,4 +9,8 @@ services:
     App\:
         resource: '../src/*/Application/**/*Handler.php'
 
+    App\Shared\Application\Reconciler:
+        arguments:
+            $checks: !tagged_iterator app.reconciliation_check
+
     App\Shared\Application\TransactionRunner: '@App\Shared\Infrastructure\Persistence\DbalTransactionRunner'

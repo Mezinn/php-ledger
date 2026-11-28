@@ -1,4 +1,4 @@
-.PHONY: up down dev check test shell logs
+.PHONY: up down dev check test reconcile shell logs
 
 up: ## Build and start the stack
 	docker compose up -d --build --wait
@@ -14,6 +14,9 @@ check: ## Coding standard, static analysis, layer rules and tests
 
 test: ## Tests only
 	docker compose exec app composer test
+
+reconcile: ## Recompute every balance from the postings and check the books
+	docker compose exec app bin/console ledger:reconcile
 
 shell: ## Shell in the app container
 	docker compose exec app sh

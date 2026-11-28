@@ -5,11 +5,19 @@ services:
         autowire: true
         autoconfigure: true
 
+    _instanceof:
+        App\Shared\Application\ReconciliationCheck:
+            tags: ['app.reconciliation_check']
+
     App\:
         resource: '../src/'
         exclude:
             - '../src/Kernel.php'
             - '../src/*/Domain/'
+
+    App\Shared\Application\Reconciler:
+        arguments:
+            $checks: !tagged_iterator app.reconciliation_check
 
     # Domain ports and their adapters. Domain/ is excluded from discovery above, so these are explicit.
     App\Ledger\Domain\AccountRepository: '@App\Ledger\Infrastructure\Persistence\DbalAccountRepository'
