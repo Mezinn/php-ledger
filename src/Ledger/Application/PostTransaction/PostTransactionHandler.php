@@ -55,8 +55,8 @@ final readonly class PostTransactionHandler
                 $this->clock->now(),
             );
 
-            // The unique index on the key is the last word: if a request for other accounts
-            // took the key meanwhile, start over and the replay check above answers it.
+            // A request for other accounts took the key meanwhile (unique index).
+            // Start over; the replay check above will return its result.
             if (!$this->journal->append($transaction)) {
                 throw new RetryTransaction('The idempotency key was taken by a concurrent request.');
             }

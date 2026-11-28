@@ -15,7 +15,7 @@ use LogicException;
  * Derives the rate between two currencies from the quotes there are.
  *
  * The quotes form a graph with an edge per quote, usable in both directions. The calculator takes
- * the shortest path (fewest conversions, so the least error and the fewest stale inputs) and
+ * the shortest path (fewest conversions) and
  * multiplies the rates along it. Going against a quote's direction uses its inverse, computed
  * with guard digits; the product is rounded once, at the end, to ExchangeRate::SCALE places.
  * Neighbours are visited in code order, so the same quotes always give the same path.

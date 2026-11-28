@@ -11,12 +11,11 @@ use App\Shared\Domain\Money;
 use DateTimeImmutable;
 
 /**
- * A journal entry: two or more postings that move money between accounts and, per currency,
- * sum to zero. Money is never created or destroyed inside the ledger, only moved; deposits and
- * withdrawals move it to and from the external account of the currency.
+ * A journal entry: two or more postings that sum to zero per currency. Deposits and withdrawals
+ * move money to and from the external account of the currency.
  *
- * Transactions are immutable once booked. A mistake is corrected with a new transaction that
- * reverses it, never by editing history; the database enforces that too.
+ * Booked transactions are immutable (the database enforces it too). A mistake is corrected with
+ * a reversing transaction.
  */
 final readonly class Transaction
 {

@@ -48,8 +48,7 @@ final readonly class SetRateHandler
 
         $this->transactions->run(fn() => $this->quotes->save($quote));
 
-        // Only after the commit: a reader that sees the new cache generation is then guaranteed
-        // to read the new quote from the database too, so a stale rate can't be cached under it.
+        // After the commit, so a reader that sees the new generation also sees the new quote.
         $this->cache->invalidate();
 
         return $quote;

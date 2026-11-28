@@ -30,9 +30,8 @@ final readonly class DbalTransactionRunner implements TransactionRunner
             try {
                 return $this->once($work);
             } catch (RetryableException|RetryTransaction $exception) {
-                // Deadlocks and serialization failures roll the whole transaction back, so the
-                // only safe retry is the whole unit of work. With rows always locked in id order,
-                // deadlocks shouldn't happen at all; this is the safety net, not the plan.
+                // Postgres has already rolled the whole transaction back, so retry the whole unit.
+                // Rows are locked in id order, so deadlocks are not expected here.
                 if ($attempt >= self::MAX_ATTEMPTS) {
                     throw $exception;
                 }
