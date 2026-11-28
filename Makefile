@@ -1,4 +1,4 @@
-.PHONY: up down dev check test reconcile shell logs
+.PHONY: up down dev check test bench reconcile shell logs
 
 up: ## Build and start the stack
 	docker compose up -d --build --wait
@@ -14,6 +14,10 @@ check: ## Coding standard, static analysis, layer rules and tests
 
 test: ## Tests only
 	docker compose exec app composer test
+
+bench: ## Throughput and latency with parallel writers, written to docs/benchmark.md
+	docker compose exec app bin/console ledger:benchmark --http=http://nginx --output=var/benchmark.md
+	docker compose cp app:/var/www/html/var/benchmark.md docs/benchmark.md
 
 reconcile: ## Recompute every balance from the postings and check the books
 	docker compose exec app bin/console ledger:reconcile
