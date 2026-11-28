@@ -4,25 +4,52 @@
     "description": "Double-entry ledger with escrow holds and FIFO P&L on Symfony 7 and PostgreSQL.",
     "license": "MIT",
     "type": "project",
+    "authors": [
+        {
+            "name": "Danyil Mezin"
+        }
+    ],
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
         "php": "^8.3",
         "ext-ctype": "*",
         "ext-iconv": "*",
+        "brick/math": "*",
+        "doctrine/dbal": "^4",
+        "doctrine/doctrine-bundle": "*",
+        "doctrine/doctrine-migrations-bundle": "*",
+        "phpdocumentor/reflection-docblock": "*",
+        "predis/predis": "*",
+        "symfony/clock": "7.4.*",
         "symfony/console": "7.4.*",
         "symfony/dotenv": "7.4.*",
         "symfony/flex": "^2",
         "symfony/framework-bundle": "7.4.*",
+        "symfony/property-access": "7.4.*",
+        "symfony/property-info": "7.4.*",
         "symfony/runtime": "7.4.*",
+        "symfony/serializer": "7.4.*",
+        "symfony/uid": "7.4.*",
+        "symfony/validator": "7.4.*",
         "symfony/yaml": "7.4.*"
     },
-    "require-dev": {},
+    "require-dev": {
+        "deptrac/deptrac": "^3",
+        "laravel/pint": "^1.32",
+        "pestphp/pest": "^4",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.1",
+        "phpstan/phpstan-symfony": "^2.1",
+        "symfony/browser-kit": "7.4.*"
+    },
     "config": {
         "allow-plugins": {
             "php-http/discovery": true,
             "symfony/flex": true,
-            "symfony/runtime": true
+            "symfony/runtime": true,
+            "pestphp/pest-plugin": true
         },
         "bump-after-update": true,
         "sort-packages": true,
@@ -60,6 +87,28 @@
         ],
         "post-update-cmd": [
             "@auto-scripts"
+        ],
+        "lint": [
+            "pint --test"
+        ],
+        "fix": [
+            "pint"
+        ],
+        "analyse": [
+            "@php bin/console cache:warmup --env=dev --quiet",
+            "phpstan analyse --no-progress --memory-limit=1G"
+        ],
+        "deptrac": [
+            "deptrac analyse --no-progress"
+        ],
+        "test": [
+            "pest"
+        ],
+        "check": [
+            "@lint",
+            "@analyse",
+            "@deptrac",
+            "@test"
         ]
     },
     "conflict": {

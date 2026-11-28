@@ -1,0 +1,13 @@
+# DBAL only, no ORM: the ledger writes explicit SQL so every lock and constraint is visible.
+doctrine:
+    dbal:
+        url: '%env(resolve:DATABASE_URL)%'
+        server_version: '16'
+        use_savepoints: true
+        profiling_collect_backtrace: '%kernel.debug%'
+
+when@test:
+    doctrine:
+        dbal:
+            # ledger_test next to ledger, so the tests never touch the demo data.
+            dbname_suffix: '_test'
