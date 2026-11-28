@@ -1,0 +1,9 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shared\Domain\Exception;
+
+use InvalidArgumentException;
+
+final class InvalidValue extends InvalidArgumentException implements RuleViolation {}
