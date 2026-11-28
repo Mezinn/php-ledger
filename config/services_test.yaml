@@ -9,6 +9,8 @@ services:
     App\:
         resource: '../src/*/Application/**/*Handler.php'
 
+    App\Shared\Infrastructure\Process\Parallel: ~
+
     App\Shared\Application\Reconciler:
         arguments:
             $checks: !tagged_iterator app.reconciliation_check
